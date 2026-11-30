@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Letture Acqua v3 - Semplice & Locale</title>
+  <title>Letture Acqua v4 - Solo Fotocamera Live</title>
   <style>
     :root { --primary: #0066cc; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --accent: #e0f2fe; }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -20,6 +20,7 @@
     button:disabled { background: #cbd5e1 !important; color: #64748b !important; cursor: not-allowed; opacity: 0.8; }
     .btn-primary { background: var(--primary); color: white; }
     .btn-photo { background: #0f172a; color: white; }
+    .btn-snap { background: #dc2626; color: white; font-size: 1.05rem; }
     .btn-export { background: #16a34a; color: white; }
     .btn-config { background: #e2e8f0; color: #334155; font-size: 0.85rem; padding: 8px; }
     .btn-danger { background: #fee2e2; color: #b91c1c; font-size: 0.82rem; padding: 8px; }
@@ -27,8 +28,15 @@
     .scheda-utente { background: var(--accent); border: 1px solid #7dd3fc; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; display: none; }
     .scheda-utente strong { color: #0369a1; font-size: 1.05rem; display: block; margin-bottom: 2px; }
     .scheda-utente span { font-size: 0.9rem; color: #0c4a6e; font-family: monospace; font-weight: 600; }
+    
+    /* Mirino Fotocamera Live */
+    .camera-wrapper { position: relative; width: 100%; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 10px; display: none; }
+    .camera-wrapper video { width: 100%; display: block; max-height: 360px; object-fit: cover; }
+    .live-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.65); color: #fff; font-size: 0.72rem; padding: 6px 10px; font-family: monospace; pointer-events: none; }
+    .camera-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 10px; display: none; }
+
     .preview-box { text-align: center; margin-bottom: 10px; }
-    .preview-box img { max-width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .preview-box img { max-width: 100%; border-radius: 8px; border: 2px solid #16a34a; }
     .item { border-bottom: 1px solid #e2e8f0; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .item:last-child { border-bottom: none; }
     .item-info { font-size: 0.88rem; }
@@ -41,7 +49,7 @@
 </head>
 <body>
 
-  <h1>Letture Acqua <span class="badge">v3 • 100% Locale</span></h1>
+  <h1>Letture Acqua <span class="badge">v4 • Solo Live Cam</span></h1>
 
   <div class="card" style="padding: 10px 14px;">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -84,15 +92,24 @@
       <input type="number" step="0.001" inputmode="decimal" id="lettura" placeholder="Es. 1245.50" style="font-size:1.2rem; font-weight:bold;" oninput="verificaStatoSalvataggio()">
     </div>
 
-    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none">
-    <button type="button" class="btn-photo" onclick="apriFotocamera()">📷 4. Scatta Foto Certificata</button>
+    <!-- SEZIONE SOLO FOTOCAMERA LIVE -->
+    <div id="cameraError" class="camera-error"></div>
+
+    <button type="button" id="btnApriCam" class="btn-photo" onclick="avviaFotocameraLive()">📷 4. Attiva Fotocamera Live</button>
+
+    <div class="camera-wrapper" id="cameraBox">
+      <video id="videoFeed" autoplay playsinline muted></video>
+      <div class="live-overlay" id="liveOverlayText">In attesa di segnale...</div>
+    </div>
+    <button type="button" id="btnScattaOra" class="btn-snap" onclick="catturaFotogramma()" style="display:none;">📸 Scatta Foto Certificata Ora</button>
 
     <div class="preview-box" id="previewContainer" style="display:none;">
       <img id="photoPreview" alt="Anteprima foto timbrata">
+      <button type="button" class="btn-config" onclick="avviaFotocameraLive()" style="margin-top:6px;">🔄 Ripeti Scatto</button>
     </div>
 
     <button type="button" id="btnSalva" class="btn-primary" onclick="salvaLettura()" disabled>💾 5. Salva Lettura</button>
-    <div id="hintSalva" class="hint-save">Inserisci il valore e scatta la foto per abilitare il salvataggio.</div>
+    <div id="hintSalva" class="hint-save">Inserisci il valore e scatta la foto dal vivo per abilitare il salvataggio.</div>
   </div>
 
   <div class="card">
@@ -115,6 +132,8 @@
     let db;
     let currentGPS = "GPS non disponibile";
     let currentPhotoDataUrl = null;
+    let activeStream = null;
+    let overlayTimer = null;
 
     const anagraficaDemo = [
       { condominio: "Condominio Parco", indirizzo: "Via Roma 15", scala: "Scala A", interno: "Int. 1", condomino: "Rossi Mario", matricola: "MAT-88412" },
@@ -153,11 +172,11 @@
         btn.disabled = true;
         hint.style.color = "#64748b";
         if (!hasValore && !hasFoto) {
-          hint.innerText = "Inserisci il valore e scatta la foto per abilitare il salvataggio.";
+          hint.innerText = "Inserisci il valore e scatta la foto dal vivo per abilitare il salvataggio.";
         } else if (!hasValore) {
           hint.innerText = "⚠️ Manca ancora il valore letto sul contatore.";
         } else {
-          hint.innerText = "⚠️ Manca ancora la foto certificata.";
+          hint.innerText = "⚠️ Manca ancora lo scatto dalla fotocamera live.";
         }
       }
     }
@@ -170,7 +189,7 @@
 
     function popolaSelectCondominio() {
       if (!anagraficaAttiva.length) return;
-      const primo = anagraficaAttiva[0];
+      const primo = anagraficaAttiva.at(0);
       document.getElementById("lblCondominio").innerText = primo.condominio;
       document.getElementById("lblIndirizzo").innerText = primo.indirizzo;
 
@@ -208,26 +227,26 @@
     }
 
     document.getElementById("csvConfigInput").addEventListener("change", function(e) {
-      const file = e.target.files[0];
+      const file = e.target.files.item(0);
       if (!file) return;
 
       const reader = new FileReader();
       reader.onload = function(evt) {
         const righe = evt.target.result.split(/\r?\n/).filter(function(r) { return r.trim() !== ""; });
         const nuovaAnagrafica = [];
-        const primaRiga = righe[0] || "";
+        const primaRiga = righe.at(0) || "";
         const startIdx = primaRiga.toLowerCase().includes("condominio") ? 1 : 0;
 
         for (let i = startIdx; i < righe.length; i++) {
-          const cols = righe[i].split(/[;,]/).map(function(c) { return c.trim().replace(/^"|"$/g, ""); });
+          const cols = righe.at(i).split(/[;,]/).map(function(c) { return c.trim().replace(/^"|"$/g, ""); });
           if (cols.length >= 6) {
             nuovaAnagrafica.push({
-              condominio: cols[0],
-              indirizzo: cols[1],
-              scala: cols[2],
-              interno: cols[3],
-              condomino: cols[4],
-              matricola: cols[5]
+              condominio: cols.at(0),
+              indirizzo: cols.at(1),
+              scala: cols.at(2),
+              interno: cols.at(3),
+              condomino: cols.at(4),
+              matricola: cols.at(5)
             });
           }
         }
@@ -236,7 +255,7 @@
           anagraficaAttiva = nuovaAnagrafica;
           localStorage.setItem("anagrafica_condominio", JSON.stringify(anagraficaAttiva));
           popolaSelectCondominio();
-          alert("Caricate " + nuovaAnagrafica.length + " utenze per " + nuovaAnagrafica[0].condominio + "!");
+          alert("Caricate " + nuovaAnagrafica.length + " utenze per " + nuovaAnagrafica.at(0).condominio + "!");
         } else {
           alert("Formato file non valido. Assicurati di avere 6 colonne separate da punto e virgola (;).");
         }
@@ -267,62 +286,105 @@
       );
     }
 
-    function apriFotocamera() {
+    // GESTIONE FOTOCAMERA LIVE ESCLUSIVA (getUserMedia)
+    function fermaStreamFotocamera() {
+      if (activeStream) {
+        activeStream.getTracks().forEach(function(track) { track.stop(); });
+        activeStream = null;
+      }
+      if (overlayTimer) {
+        clearInterval(overlayTimer);
+        overlayTimer = null;
+      }
+    }
+
+    async function avviaFotocameraLive() {
+      const errorBox = document.getElementById("cameraError");
+      errorBox.style.display = "none";
+
       if (!document.getElementById("selInterno").value) {
         alert("Seleziona prima l'Interno / Utenza.");
         return;
       }
       if (!document.getElementById("lettura").value.trim()) {
-        alert("Inserisci prima il Valore Letto, così verrà stampato anche sulla foto certificata.");
+        alert("Inserisci prima il Valore Letto, così verrà stampato in diretta sulla foto.");
         return;
       }
-      document.getElementById("cameraInput").click();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        errorBox.innerText = "⛔ Fotocamera non accessibile: assicurati di aprire l'app da un indirizzo HTTPS (es. GitHub Pages) e di usare un dispositivo con fotocamera.";
+        errorBox.style.display = "block";
+        return;
+      }
+
+      fermaStreamFotocamera();
+      currentPhotoDataUrl = null;
+      verificaStatoSalvataggio();
+      document.getElementById("previewContainer").style.display = "none";
+
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+
+        const video = document.getElementById("videoFeed");
+        video.srcObject = activeStream;
+        await video.play();
+
+        document.getElementById("btnApriCam").style.display = "none";
+        document.getElementById("cameraBox").style.display = "block";
+        document.getElementById("btnScattaOra").style.display = "block";
+
+        overlayTimer = setInterval(function() {
+          document.getElementById("liveOverlayText").innerText = "LIVE • " + new Date().toLocaleString("it-IT") + " • GPS: " + currentGPS;
+        }, 500);
+
+      } catch (err) {
+        errorBox.innerText = "⛔ Impossibile avviare la fotocamera (" + err.name + "). Verifica che il dispositivo abbia una fotocamera funzionante e che tu abbia concesso i permessi nel browser.";
+        errorBox.style.display = "block";
+      }
     }
 
-    document.getElementById("cameraInput").addEventListener("change", function(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+    function catturaFotogramma() {
+      const video = document.getElementById("videoFeed");
+      if (!activeStream || video.videoWidth === 0) return;
 
-      const reader = new FileReader();
-      reader.onload = function(event) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.getElementById("canvas");
-          const ctx = canvas.getContext("2d");
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
 
-          const maxW = 1280;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-          const barH = Math.max(95, canvas.height * 0.15);
-          ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
-          ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+      const barH = Math.max(85, canvas.height * 0.16);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.80)";
+      ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
 
-          const ora = new Date().toLocaleString("it-IT");
-          const cond = document.getElementById("lblCondominio").innerText;
-          const scala = document.getElementById("selScala").value;
-          const interno = document.getElementById("selInterno").value;
-          const matr = document.getElementById("dettaglioMatricola").innerText;
-          const val = document.getElementById("lettura").value.trim();
+      const ora = new Date().toLocaleString("it-IT");
+      const cond = document.getElementById("lblCondominio").innerText;
+      const scala = document.getElementById("selScala").value;
+      const interno = document.getElementById("selInterno").value;
+      const matr = document.getElementById("dettaglioMatricola").innerText;
+      const val = document.getElementById("lettura").value.trim();
 
-          ctx.fillStyle = "#ffffff";
-          const fontSize = Math.max(16, Math.round(canvas.width * 0.022));
-          ctx.font = "bold " + fontSize + "px sans-serif";
-          ctx.fillText("DATA/ORA: " + ora + "  |  GPS: " + currentGPS, 16, canvas.height - barH + fontSize * 1.4);
-          ctx.fillStyle = "#38bdf8";
-          ctx.fillText(cond + " - " + scala + " - " + interno + " (Matr: " + matr + ")  |  LETTURA: " + val, 16, canvas.height - barH + fontSize * 2.9);
+      ctx.fillStyle = "#ffffff";
+      const fontSize = Math.max(15, Math.round(canvas.width * 0.022));
+      ctx.font = "bold " + fontSize + "px sans-serif";
+      ctx.fillText("LIVE CAM • DATA/ORA: " + ora + "  |  GPS: " + currentGPS, 16, canvas.height - barH + fontSize * 1.4);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillText(cond + " - " + scala + " - " + interno + " (Matr: " + matr + ")  |  LETTURA: " + val, 16, canvas.height - barH + fontSize * 2.9);
 
-          currentPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.82);
-          document.getElementById("photoPreview").src = currentPhotoDataUrl;
-          document.getElementById("previewContainer").style.display = "block";
-          verificaStatoSalvataggio();
-        };
-        img.src = event.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
+      currentPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.84);
+      
+      fermaStreamFotocamera();
+      document.getElementById("cameraBox").style.display = "none";
+      document.getElementById("btnScattaOra").style.display = "none";
+      document.getElementById("photoPreview").src = currentPhotoDataUrl;
+      document.getElementById("previewContainer").style.display = "block";
+
+      verificaStatoSalvataggio();
+    }
 
     function salvaLettura() {
       const scala = document.getElementById("selScala").value;
@@ -349,11 +411,14 @@
       const tx = db.transaction("letture", "readwrite");
       tx.objectStore("letture").add(record);
       tx.oncomplete = function() {
+        fermaStreamFotocamera();
         document.getElementById("selInterno").value = "";
         document.getElementById("lettura").value = "";
         document.getElementById("boxCondomino").style.display = "none";
         document.getElementById("previewContainer").style.display = "none";
-        document.getElementById("cameraInput").value = "";
+        document.getElementById("cameraBox").style.display = "none";
+        document.getElementById("btnScattaOra").style.display = "none";
+        document.getElementById("btnApriCam").style.display = "block";
         currentPhotoDataUrl = null;
         verificaStatoSalvataggio();
         aggiornaLista();
@@ -405,7 +470,7 @@
         const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
-        link.download = "Letture_" + dati[0].condominio.replace(/\s+/g, "_") + "_" + new Date().toISOString().slice(0,10) + ".csv";
+        link.download = "Letture_" + dati.at(0).condominio.replace(/\s+/g, "_") + "_" + new Date().toISOString().slice(0,10) + ".csv";
         link.click();
       };
     }
