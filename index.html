@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Lettura acqua - Solo Fotocamera Live</title>
+  <title>Letture Acqua - Solo Fotocamera Live</title>
 
   <!-- Configurazione App a tutto schermo e Icona per iOS (iPhone / iPad) -->
   <link rel="apple-touch-icon" href="icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Lettura acqua">
+  <meta name="apple-mobile-web-app-title" content="Letture Acqua">
 
   <!-- Configurazione App a tutto schermo e Icona per Android / Chrome -->
   <link rel="icon" type="image/png" href="icon.png">
@@ -21,8 +21,24 @@
     :root { --primary: #0066cc; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --accent: #e0f2fe; }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; max-width: 600px; margin-inline: auto; }
-    h1 { font-size: 1.25rem; margin: 0 0 12px 0; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
-    .badge { font-size: 0.75rem; background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 12px; }
+
+    /* Barra superiore con titolo e menu sandwich a destra */
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .top-title { display: flex; align-items: center; gap: 8px; }
+    .top-title h1 { font-size: 1.25rem; margin: 0; color: var(--primary); }
+    .badge { font-size: 0.75rem; background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 12px; font-weight: 600; }
+    .menu-btn { width: auto; margin: 0; padding: 8px 12px; background: var(--card); color: var(--primary); border: 1px solid #cbd5e1; border-radius: 10px; font-size: 1.2rem; line-height: 1; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .menu-btn:active { background: #e2e8f0; }
+
+    /* Pannello laterale (Drawer) da destra */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 998; display: none; opacity: 0; transition: opacity 0.25s ease; }
+    .drawer-backdrop.open { display: block; opacity: 1; }
+    .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 90%; max-width: 400px; background: var(--bg); z-index: 999; padding: 14px; overflow-y: auto; transform: translateX(100%); transition: transform 0.25s ease; box-shadow: -4px 0 16px rgba(0,0,0,0.15); }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #cbd5e1; }
+    .drawer-header h2 { margin: 0; font-size: 1.1rem; color: var(--text); }
+    .close-btn { width: auto; margin: 0; padding: 6px 12px; background: #e2e8f0; color: #334155; border-radius: 8px; font-size: 1rem; }
+
     .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
     label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #475569; }
     input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; margin-bottom: 10px; background: #fff; }
@@ -52,9 +68,9 @@
     .preview-box img { max-width: 100%; border-radius: 8px; border: 2px solid #16a34a; }
     .item { border-bottom: 1px solid #e2e8f0; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .item:last-child { border-bottom: none; }
-    .item-info { font-size: 0.88rem; }
-    .item-val { font-size: 1.05rem; font-weight: 700; color: var(--primary); }
-    .item-thumb { width: 54px; height: 54px; object-fit: cover; border-radius: 6px; cursor: pointer; }
+    .item-info { font-size: 0.85rem; }
+    .item-val { font-size: 1rem; font-weight: 700; color: var(--primary); }
+    .item-thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 6px; cursor: pointer; flex-shrink: 0; }
     #gps-status { font-size: 0.78rem; color: #64748b; margin-bottom: 8px; }
     .hint-save { font-size: 0.78rem; color: #64748b; text-align: center; margin-top: -2px; margin-bottom: 4px; }
     canvas { display: none; }
@@ -62,20 +78,16 @@
 </head>
 <body>
 
-  <h1>Lettura acqua <span class="badge">v4 • Solo Live Cam</span></h1>
-
-  <div class="card" style="padding: 10px 14px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-      <span style="font-size:0.85rem; font-weight:600; color:#475569;">Anagrafica Condominio:</span>
-      <input type="file" id="csvConfigInput" accept=".csv,.txt" style="display:none">
-      <button type="button" class="btn-config" style="width:auto; margin:0;" onclick="document.getElementById('csvConfigInput').click()">📂 Carica File Condominio</button>
+  <!-- BARRA SUPERIORE ESSENZIALE -->
+  <div class="top-bar">
+    <div class="top-title">
+      <h1>Letture Acqua</h1>
+      <span class="badge" id="topCountBadge">0 salvate</span>
     </div>
-    <div style="margin-top:6px; font-size:0.75rem; color:#64748b;">
-      Formato CSV: <code>Condominio;Indirizzo;Scala;Interno;Condomino;Matricola</code>
-      <a href="#" onclick="scaricaModelloCSV(); return false;" style="color:var(--primary); margin-left:6px;">[Scarica esempio]</a>
-    </div>
+    <button type="button" class="menu-btn" onclick="apriMenu()" aria-label="Apri menu gestione">☰</button>
   </div>
 
+  <!-- SCHERMATA PRINCIPALE: SOLO RILEVAMENTO -->
   <div class="card">
     <div id="gps-status">📍 Ricerca posizione GPS...</div>
 
@@ -86,11 +98,11 @@
 
     <div class="row">
       <div>
-        <label>1. Scala/gruppo</label>
+        <label>1. Scala / Gruppo</label>
         <select id="selScala" onchange="aggiornaInterni()"></select>
       </div>
       <div>
-        <label>2. Interno/Utenza</label>
+        <label>2. Interno / Utenza</label>
         <select id="selInterno" onchange="mostraDettaglioCondomino()"></select>
       </div>
     </div>
@@ -101,7 +113,7 @@
     </div>
 
     <div>
-      <label>3. Valore letto sul contatore (m³)</label>
+      <label>3. Valore Letto sul Contatore (m³)</label>
       <input type="number" step="0.001" inputmode="decimal" id="lettura" placeholder="Es. 1245.50" style="font-size:1.2rem; font-weight:bold;" oninput="verificaStatoSalvataggio()">
     </div>
 
@@ -125,19 +137,39 @@
     <div id="hintSalva" class="hint-save">Inserisci il valore e scatta la foto dal vivo per abilitare il salvataggio.</div>
   </div>
 
-  <div class="card">
-    <label>Esportazione Dati (<span id="count">0</span> letture salvate)</label>
-    <div class="row">
-      <div><button type="button" class="btn-export" onclick="esportaCSV()">📄 Esporta Testo / CSV</button></div>
-      <div><button type="button" class="btn-export" style="background:#0284c7" onclick="scaricaFoto()">🖼️ Scarica Foto</button></div>
+  <!-- SFONDO E MENU LATERALE A SCOMPARSA (IMPORT, EXPORT, ARCHIVIO) -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="chiudiMenu()"></div>
+  <aside class="drawer" id="sideDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2>Gestione &amp; Archivio</h2>
+      <button type="button" class="close-btn" onclick="chiudiMenu()" aria-label="Chiudi menu">✕</button>
     </div>
-  </div>
 
-  <div class="card">
-    <label>Letture in Archivio (tocca la foto per ingrandire)</label>
-    <div id="listaLetture"></div>
-    <button type="button" class="btn-danger" onclick="svuotaArchivio()" style="margin-top:12px;">🗑️ Svuota Archivio Letture</button>
-  </div>
+    <!-- 1. IMPORT ANAGRAFICA -->
+    <div class="card">
+      <label>Anagrafica Condominio</label>
+      <input type="file" id="csvConfigInput" accept=".csv,.txt" style="display:none">
+      <button type="button" class="btn-config" onclick="document.getElementById('csvConfigInput').click()">📂 Carica File Condominio (CSV)</button>
+      <div style="font-size:0.75rem; color:#64748b; line-height:1.4;">
+        Formato: <code>Condominio;Indirizzo;Scala;Interno;Condomino;Matricola</code><br>
+        <a href="#" onclick="scaricaModelloCSV(); return false;" style="color:var(--primary); font-weight:600;">Scarica file CSV di esempio</a>
+      </div>
+    </div>
+
+    <!-- 2. ESPORTAZIONE DATI -->
+    <div class="card">
+      <label>Esportazione Dati (<span id="count">0</span> letture salvate)</label>
+      <button type="button" class="btn-export" onclick="esportaCSV()">📄 Esporta Testo / CSV</button>
+      <button type="button" class="btn-export" style="background:#0284c7; margin-bottom:0;" onclick="scaricaFoto()">🖼️ Scarica Tutte le Foto</button>
+    </div>
+
+    <!-- 3. ARCHIVIO LETTURE -->
+    <div class="card" style="margin-bottom:0;">
+      <label>Letture in Archivio (tocca la foto per ingrandire)</label>
+      <div id="listaLetture"></div>
+      <button type="button" class="btn-danger" onclick="svuotaArchivio()" style="margin-top:12px; margin-bottom:0;">🗑️ Svuota Archivio Letture</button>
+    </div>
+  </aside>
 
   <canvas id="canvas"></canvas>
 
@@ -147,6 +179,20 @@
     let currentPhotoDataUrl = null;
     let activeStream = null;
     let overlayTimer = null;
+
+    function apriMenu() {
+      document.getElementById("drawerBackdrop").classList.add("open");
+      const drawer = document.getElementById("sideDrawer");
+      drawer.classList.add("open");
+      drawer.setAttribute("aria-hidden", "false");
+    }
+
+    function chiudiMenu() {
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      const drawer = document.getElementById("sideDrawer");
+      drawer.classList.remove("open");
+      drawer.setAttribute("aria-hidden", "true");
+    }
 
     const anagraficaDemo = [
       { condominio: "Condominio Parco", indirizzo: "Via Roma 15", scala: "Scala A", interno: "Int. 1", condomino: "Rossi Mario", matricola: "MAT-88412" },
@@ -268,6 +314,7 @@
           anagraficaAttiva = nuovaAnagrafica;
           localStorage.setItem("anagrafica_condominio", JSON.stringify(anagraficaAttiva));
           popolaSelectCondominio();
+          chiudiMenu();
           alert("Caricate " + nuovaAnagrafica.length + " utenze per " + nuovaAnagrafica[0].condominio + "!");
         } else {
           alert("Formato file non valido. Assicurati di avere 6 colonne separate da punto e virgola (;).");
@@ -299,7 +346,6 @@
       );
     }
 
-    // GESTIONE FOTOCAMERA LIVE ESCLUSIVA (getUserMedia)
     function fermaStreamFotocamera() {
       if (activeStream) {
         activeStream.getTracks().forEach(function(track) { track.stop(); });
@@ -443,8 +489,10 @@
       tx.objectStore("letture").getAll().onsuccess = function(e) {
         const dati = e.target.result.reverse();
         document.getElementById("count").innerText = dati.length;
+        document.getElementById("topCountBadge").innerText = dati.length + (dati.length === 1 ? " salvata" : " salvate");
+
         const container = document.getElementById("listaLetture");
-        container.innerHTML = dati.length === 0 ? "<p style='color:#64748b;font-size:0.9rem;'>Nessuna lettura salvata.</p>" : "";
+        container.innerHTML = dati.length === 0 ? "<p style='color:#64748b;font-size:0.9rem;margin:6px 0 0 0;'>Nessuna lettura salvata.</p>" : "";
 
         dati.forEach(function(item) {
           const div = document.createElement("div");
@@ -453,7 +501,7 @@
           div.innerHTML =
             '<div class="item-info">' +
               '<strong>' + item.scala + ' • ' + item.interno + '</strong> (' + item.condomino + ')<br>' +
-              '<span style="color:#64748b;font-size:0.8rem;">Matr: ' + item.matricola + ' | ' + item.dataOraIT + '</span><br>' +
+              '<span style="color:#64748b;font-size:0.78rem;">Matr: ' + item.matricola + ' | ' + item.dataOraIT + '</span><br>' +
               '<span class="item-val">' + item.lettura + ' m³</span>' +
             '</div>' + imgHtml;
           container.appendChild(div);
