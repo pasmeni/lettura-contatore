@@ -27,7 +27,7 @@
     .top-title { display: flex; align-items: center; gap: 8px; }
     .top-title h1 { font-size: 1.25rem; margin: 0; color: var(--primary); }
     .badge { font-size: 0.75rem; background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 12px; font-weight: 600; }
-    .badge-user { background: #e0f2fe; color: #0369a1; }
+    .badge-user { background: #fef3c7; color: #92400e; }
     .menu-btn { width: auto; margin: 0; padding: 8px 12px; background: var(--card); color: var(--primary); border: 1px solid #cbd5e1; border-radius: 10px; font-size: 1.2rem; line-height: 1; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
     .menu-btn:active { background: #e2e8f0; }
 
@@ -55,12 +55,13 @@
     .btn-export { background: #16a34a; color: white; }
     .btn-config { background: #e2e8f0; color: #334155; font-size: 0.85rem; padding: 8px; }
     .btn-danger { background: #fee2e2; color: #b91c1c; font-size: 0.82rem; padding: 8px; }
-    .btn-small { padding: 6px 10px; font-size: 0.78rem; width: auto; margin: 0; }
+    .btn-mini { width: auto; padding: 6px 10px; font-size: 0.78rem; margin: 0; background: var(--primary); color: #fff; border-radius: 6px; }
+
     .condo-header { background: #f8fafc; border-left: 4px solid var(--primary); padding: 8px 10px; border-radius: 6px; margin-bottom: 12px; font-size: 0.9rem; }
     .scheda-utente { background: var(--accent); border: 1px solid #7dd3fc; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; display: none; }
     .scheda-utente strong { color: #0369a1; font-size: 1.05rem; display: block; margin-bottom: 2px; }
     .scheda-utente span { font-size: 0.9rem; color: #0c4a6e; font-family: monospace; font-weight: 600; }
-    
+
     /* Mirino Fotocamera Live */
     .camera-wrapper { position: relative; width: 100%; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 10px; display: none; }
     .camera-wrapper video { width: 100%; display: block; max-height: 360px; object-fit: cover; }
@@ -71,17 +72,14 @@
     .preview-box img { max-width: 100%; border-radius: 8px; border: 2px solid #16a34a; }
     .item { border-bottom: 1px solid #e2e8f0; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .item:last-child { border-bottom: none; }
-    .item-info { font-size: 0.85rem; }
+    .item-info { font-size: 0.84rem; }
     .item-val { font-size: 1rem; font-weight: 700; color: var(--primary); }
     .item-thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 6px; cursor: pointer; flex-shrink: 0; }
+    .link-row { border-bottom: 1px solid #e2e8f0; padding: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; }
+    .link-row:last-child { border-bottom: none; }
     #gps-status { font-size: 0.78rem; color: #64748b; margin-bottom: 8px; }
     .hint-save { font-size: 0.78rem; color: #64748b; text-align: center; margin-top: -2px; margin-bottom: 4px; }
-    .sync-status { font-size: 0.8rem; padding: 8px 10px; border-radius: 8px; margin-top: 8px; display: none; text-align: center; font-weight: 600; }
-    .sync-ok { background: #dcfce7; color: #166534; }
-    .sync-wait { background: #fef9c3; color: #854d0e; }
-    .sync-err { background: #fee2e2; color: #991b1b; }
-    .link-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.82rem; }
-    .link-row:last-child { border-bottom: none; }
+    .sync-msg { font-size: 0.8rem; text-align: center; margin-top: 6px; font-weight: 600; }
     canvas { display: none; }
   </style>
 </head>
@@ -105,11 +103,11 @@
       <span id="lblIndirizzo" style="color:#64748b; font-size:0.82rem;">Via Roma 15 - Roma</span>
     </div>
 
-    <!-- SELETTORI VISIBILI SOLO IN MODALITA' AMMINISTRATORE -->
+    <!-- SELETTORI AMMINISTRATORE (Nascosti in modalità Condomino) -->
     <div id="adminSelectors">
-      <div id="boxFiltroCondo" style="display:none;">
-        <label>Filtra Condominio</label>
-        <select id="selCondominioMain" onchange="cambiaCondominioMain()"></select>
+      <div id="boxFiltroCondo">
+        <label>Condominio</label>
+        <select id="selCondominio" onchange="cambiaCondominio()"></select>
       </div>
       <div class="row">
         <div>
@@ -125,12 +123,12 @@
 
     <div class="scheda-utente" id="boxCondomino">
       <strong id="dettaglioNome">-</strong>
-      <div id="dettaglioUbicazione" style="font-size:0.82rem; color:#0369a1; margin-bottom:2px;"></div>
+      <span id="dettaglioUbicazione" style="display:block; margin-bottom:2px;"></span>
       <span>🔢 Matricola Contatore: <span id="dettaglioMatricola">-</span></span>
     </div>
 
     <div>
-      <label id="lblInputLettura">3. Valore Letto sul Contatore (m³)</label>
+      <label>Valore Letto sul Contatore (m³)</label>
       <input type="number" step="0.001" inputmode="decimal" id="lettura" placeholder="Es. 1245.50" style="font-size:1.2rem; font-weight:bold;" oninput="verificaStatoSalvataggio()">
     </div>
 
@@ -150,21 +148,21 @@
       <button type="button" class="btn-config" onclick="avviaFotocameraLive()" style="margin-top:6px;">🔄 Ripeti Scatto</button>
     </div>
 
-    <button type="button" id="btnSalva" class="btn-primary" onclick="salvaLettura()" disabled>💾 Salva Lettura</button>
-    <button type="button" id="btnCondividiUltima" class="btn-share" onclick="condividiUltimaLettura()" style="display:none;">📤 Invia Foto e Lettura (WhatsApp / Email)</button>
+    <button type="button" id="btnSalva" class="btn-primary" onclick="salvaLettura(false)" disabled>💾 Salva Lettura</button>
+    <button type="button" id="btnSalvaInvia" class="btn-share" onclick="salvaLettura(true)" disabled style="display:none;">📤 Salva e Invia (WhatsApp / Email)</button>
     <div id="hintSalva" class="hint-save">Inserisci il valore e scatta la foto dal vivo per abilitare il salvataggio.</div>
-    <div id="syncFeedback" class="sync-status"></div>
+    <div id="syncStatus" class="sync-msg"></div>
   </div>
 
   <!-- SFONDO E MENU LATERALE A SCOMPARSA -->
   <div class="drawer-backdrop" id="drawerBackdrop" onclick="chiudiMenu()"></div>
   <aside class="drawer" id="sideDrawer" aria-hidden="true">
     <div class="drawer-header">
-      <h2 id="drawerTitle">Gestione &amp; Archivio</h2>
+      <h2>Gestione &amp; Archivio</h2>
       <button type="button" class="close-btn" onclick="chiudiMenu()" aria-label="Chiudi menu">✕</button>
     </div>
 
-    <!-- SEZIONI SOLO AMMINISTRATORE -->
+    <!-- SEZIONI RISERVATE ALL'AMMINISTRATORE -->
     <div id="adminDrawerSections">
       <!-- 1. IMPORT ANAGRAFICA -->
       <div class="card">
@@ -180,41 +178,41 @@
       <!-- 2. GOOGLE SHEET & DRIVE -->
       <div class="card">
         <label>2. Sincronizzazione Google Sheet &amp; Drive</label>
-        <input type="url" id="gsheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:0.85rem;">
-        <button type="button" class="btn-primary" style="padding:8px; font-size:0.85rem;" onclick="salvaUrlGoogleSheet()">💾 Salva URL Web App Google</button>
+        <input type="url" id="googleSheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:0.85rem;">
+        <button type="button" class="btn-primary" style="padding:9px; font-size:0.85rem;" onclick="salvaGoogleUrl()">💾 Salva URL Web App Google</button>
         <div style="font-size:0.74rem; color:#64748b; line-height:1.35;">
           Verrà incluso automaticamente nei link dei condomini per archiviare riga e foto in automatico.
         </div>
       </div>
 
-      <!-- 3. GENERATORE LINK CONDOMINI -->
+      <!-- 3. GENERA LINK CONDOMINI -->
       <div class="card">
         <label>3. Genera Link Personalizzati Condomini</label>
-        <select id="selCondoLinks" onchange="renderListaLinkCondomini()" style="font-size:0.88rem; margin-bottom:8px;"></select>
-        <button type="button" class="btn-config" onclick="esportaCSVLinkCondomini()">📋 Esporta CSV con Tutti i Link</button>
+        <select id="selCondoLinks" onchange="renderListaLinkCondomini()" style="font-size:0.88rem;"></select>
+        <button type="button" class="btn-config" onclick="esportaCSVLink()">📋 Esporta CSV con Tutti i Link</button>
         <div id="listaLinkCondomini" style="max-height:220px; overflow-y:auto; margin-top:6px;"></div>
-      </div>
-
-      <!-- 4. ESPORTAZIONE DATI LOCALI -->
-      <div class="card">
-        <label>4. Esportazione Dati (<span id="count">0</span> letture salvate)</label>
-        <button type="button" class="btn-export" onclick="esportaCSV()">📄 Esporta Testo / CSV</button>
-        <button type="button" class="btn-export" style="background:#0284c7; margin-bottom:0;" onclick="scaricaFoto()">🖼️ Scarica Tutte le Foto</button>
       </div>
     </div>
 
-    <!-- ARCHIVIO LETTURE (VISIBILE SIA AD ADMIN CHE CONDOMINO) -->
+    <!-- SEZIONE VISIBILE SOLO IN MODALITÀ CONDOMINO -->
+    <div class="card" id="userModeBanner" style="display:none; background:#fffbeb; border:1px solid #fcd34d;">
+      <label style="color:#92400e;">Profilo Utenza Personale Attivo</label>
+      <p style="font-size:0.8rem; color:#78350f; margin:4px 0 10px 0;">Questa app è configurata per la tua singola utenza.</p>
+      <button type="button" class="btn-config" onclick="resetModalitaAmministratore()">🔓 Torna a Modalità Amministratore</button>
+    </div>
+
+    <!-- 4. ESPORTAZIONE DATI LOCALI -->
+    <div class="card">
+      <label>Esportazione Dati Locali (<span id="count">0</span> letture salvate)</label>
+      <button type="button" class="btn-export" onclick="esportaCSV()">📄 Esporta Testo / CSV</button>
+      <button type="button" class="btn-export" style="background:#0284c7; margin-bottom:0;" onclick="scaricaFoto()">🖼️ Scarica Tutte le Foto</button>
+    </div>
+
+    <!-- 5. ARCHIVIO LETTURE -->
     <div class="card">
       <label>Letture in Archivio (tocca la foto per ingrandire)</label>
       <div id="listaLetture"></div>
-      <button type="button" id="btnSvuotaArchivio" class="btn-danger" onclick="svuotaArchivio()" style="margin-top:12px; margin-bottom:0;">🗑️ Svuota Archivio Letture</button>
-    </div>
-
-    <!-- RESET MODALITA' CONDOMINO (SE ATTIVA) -->
-    <div class="card" id="boxResetUser" style="display:none; border:1px solid #fecaca;">
-      <label style="color:#991b1b;">Profilo Utenza Personale Attivo</label>
-      <p style="font-size:0.78rem; color:#64748b; margin:4px 0 8px 0;">Questa app è configurata per una singola utenza.</p>
-      <button type="button" class="btn-danger" style="margin:0;" onclick="resetModalitaCondomino()">🔓 Torna a Modalità Amministratore</button>
+      <button type="button" class="btn-danger" onclick="svuotaArchivio()" style="margin-top:12px; margin-bottom:0;">🗑️ Svuota Archivio Letture</button>
     </div>
   </aside>
 
@@ -226,8 +224,17 @@
     let currentPhotoDataUrl = null;
     let activeStream = null;
     let overlayTimer = null;
-    let profiloCondomino = null;
-    let ultimaLetturaSalvata = null;
+    let profiloSingolo = null;
+
+    const anagraficaDemo = [
+      { condominio: "Condominio Parco", indirizzo: "Via Roma 15", scala: "Scala A", interno: "Int. 1", condomino: "Rossi Mario", matricola: "MAT-88412" },
+      { condominio: "Condominio Parco", indirizzo: "Via Roma 15", scala: "Scala A", interno: "Int. 2", condomino: "Bianchi Anna", matricola: "MAT-88415" },
+      { condominio: "Condominio Parco", indirizzo: "Via Roma 15", scala: "Scala B", interno: "Int. 1", condomino: "Verdi Giuseppe", matricola: "MAT-90122" },
+      { condominio: "Condominio Girasole", indirizzo: "Via Garibaldi 22", scala: "Scala A", interno: "Int. 1", condomino: "Neri Luca", matricola: "MAT-1001" },
+      { condominio: "Condominio Girasole", indirizzo: "Via Garibaldi 22", scala: "Scala A", interno: "Int. 2", condomino: "Gialli Sara", matricola: "MAT-1002" }
+    ];
+
+    let anagraficaAttiva = [];
 
     function apriMenu() {
       document.getElementById("drawerBackdrop").classList.add("open");
@@ -243,61 +250,51 @@
       drawer.setAttribute("aria-hidden", "true");
     }
 
-    // Codifica / Decodifica UTF-8 Base64 per link personalizzati
+    // Codifica / Decodifica Base64 URL-safe per link personalizzati
     function encodePayload(obj) {
-      const json = JSON.stringify(obj);
-      return btoa(unescape(encodeURIComponent(json)));
+      const jsonStr = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = "";
+      bytes.forEach(function(b) { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
     function decodePayload(str) {
-      try {
-        const json = decodeURIComponent(escape(atob(str)));
-        return JSON.parse(json);
-      } catch (e) {
-        return null;
-      }
+      let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
     }
 
-    function controllaParametriUrl() {
+    function controllaProfiloDaUrlOStorage() {
       const hash = window.location.hash || "";
-      if (hash.startsWith("#u=")) {
-        const encoded = hash.substring(3);
-        const dati = decodePayload(encoded);
-        if (dati && dati.matricola && dati.condominio) {
-          localStorage.setItem("profilo_condomino_attivo", JSON.stringify(dati));
-          if (dati.gs) {
-            localStorage.setItem("gsheet_webapp_url", dati.gs);
+      if (hash.indexOf("#u=") === 0) {
+        try {
+          const decoded = decodePayload(hash.substring(3));
+          if (decoded && decoded.matricola) {
+            localStorage.setItem("profilo_condomino_attivo", JSON.stringify(decoded));
+            if (decoded.gs) {
+              localStorage.setItem("google_sheet_url", decoded.gs);
+            }
           }
-          history.replaceState(null, "", window.location.pathname + window.location.search);
+        } catch (err) {
+          console.error("Errore decodifica link utente:", err);
         }
       }
       const salvato = localStorage.getItem("profilo_condomino_attivo");
-      if (salvato) {
-        try {
-          profiloCondomino = JSON.parse(salvato);
-        } catch (e) {
-          profiloCondomino = null;
-        }
-      }
+      profiloSingolo = salvato ? JSON.parse(salvato) : null;
     }
 
-    function resetModalitaCondomino() {
-      if (!confirm("Vuoi uscire dal profilo condomino e tornare alla modalità Amministratore?")) return;
+    function resetModalitaAmministratore() {
+      if (!confirm("Vuoi uscire dalla modalità Condomino e tornare alla vista Amministratore completa?")) return;
       localStorage.removeItem("profilo_condomino_attivo");
+      history.replaceState(null, "", window.location.pathname + window.location.search);
       location.reload();
     }
 
-    const anagraficaDemo = [
-      { condominio: "Condominio Parco", indirizzo: "Via Roma 15", scala: "Scala A", interno: "Int. 1", condomino: "Rossi Mario", matricola: "MAT-88412" },
-      { condominio: "Condominio Parco", indirizzo: "Via Roma 15", scala: "Scala A", interno: "Int. 2", condomino: "Bianchi Anna", matricola: "MAT-88415" },
-      { condominio: "Condominio Parco", indirizzo: "Via Roma 15", scala: "Scala B", interno: "Int. 1", condomino: "Verdi Giuseppe", matricola: "MAT-90122" },
-      { condominio: "Condominio Girasole", indirizzo: "Via Garibaldi 22", scala: "Scala A", interno: "Int. 1", condomino: "Neri Luca", matricola: "MAT-1001" }
-    ];
-
-    let anagraficaAttiva = [];
-
-    controllaParametriUrl();
-
+    // Inizializzazione IndexedDB
     const request = indexedDB.open("AcquaLocaleDB_v2", 1);
     request.onupgradeneeded = function(e) {
       db = e.target.result;
@@ -305,98 +302,74 @@
     };
     request.onsuccess = function(e) {
       db = e.target.result;
-      configuraInterfaccia();
+      controllaProfiloDaUrlOStorage();
+      caricaGoogleUrl();
+      inizializzaInterfaccia();
       aggiornaLista();
       verificaStatoSalvataggio();
     };
 
-    function configuraInterfaccia() {
-      const savedGsUrl = localStorage.getItem("gsheet_webapp_url") || "";
-      document.getElementById("gsheetUrlInput").value = savedGsUrl;
+    function caricaGoogleUrl() {
+      const url = localStorage.getItem("google_sheet_url") || "";
+      const input = document.getElementById("googleSheetUrlInput");
+      if (input) input.value = url;
+    }
 
-      if (profiloCondomino) {
-        // MODALITA' CONDOMINO
+    function salvaGoogleUrl() {
+      const url = document.getElementById("googleSheetUrlInput").value.trim();
+      localStorage.setItem("google_sheet_url", url);
+      renderListaLinkCondomini();
+      alert(url ? "URL Google Web App salvato! I nuovi link generati lo includeranno automaticamente." : "URL Google rimosso.");
+    }
+
+    function inizializzaInterfaccia() {
+      if (profiloSingolo) {
+        // MODALITÀ CONDOMINO SINGOLO
         document.getElementById("adminSelectors").style.display = "none";
         document.getElementById("adminDrawerSections").style.display = "none";
-        document.getElementById("boxResetUser").style.display = "block";
-        document.getElementById("btnSvuotaArchivio").style.display = "none";
-        document.getElementById("drawerTitle").innerText = "Le Mie Letture";
+        document.getElementById("userModeBanner").style.display = "block";
+        document.getElementById("btnSalvaInvia").style.display = "block";
 
-        document.getElementById("lblCondominio").innerText = profiloCondomino.condominio;
-        document.getElementById("lblIndirizzo").innerText = profiloCondomino.indirizzo || "";
+        const badge = document.getElementById("topCountBadge");
+        badge.classList.add("badge-user");
 
-        const box = document.getElementById("boxCondomino");
-        document.getElementById("dettaglioNome").innerText = "👤 " + profiloCondomino.condomino;
-        document.getElementById("dettaglioUbicazione").innerText = profiloCondomino.scala + " • " + profiloCondomino.interno;
-        document.getElementById("dettaglioMatricola").innerText = profiloCondomino.matricola;
-        box.style.display = "block";
-
-        document.getElementById("lblInputLettura").innerText = "1. Valore Letto sul Contatore (m³)";
-        document.getElementById("btnApriCam").innerText = "📷 2. Attiva Fotocamera Live";
-        document.getElementById("btnSalva").innerText = "💾 3. Salva e Invia Lettura";
+        document.getElementById("lblCondominio").innerText = profiloSingolo.condominio;
+        document.getElementById("lblIndirizzo").innerText = profiloSingolo.indirizzo;
+        document.getElementById("dettaglioNome").innerText = "👤 " + profiloSingolo.condomino;
+        document.getElementById("dettaglioUbicazione").innerText = "📍 " + profiloSingolo.scala + " • " + profiloSingolo.interno;
+        document.getElementById("dettaglioMatricola").innerText = profiloSingolo.matricola;
+        document.getElementById("boxCondomino").style.display = "block";
       } else {
-        // MODALITA' AMMINISTRATORE
-        inizializzaAnagrafica();
+        // MODALITÀ AMMINISTRATORE
+        document.getElementById("adminSelectors").style.display = "block";
+        document.getElementById("adminDrawerSections").style.display = "block";
+        document.getElementById("userModeBanner").style.display = "none";
+        document.getElementById("btnSalvaInvia").style.display = "none";
+
+        const salvata = localStorage.getItem("anagrafica_condominio");
+        anagraficaAttiva = salvata ? JSON.parse(salvata) : anagraficaDemo;
+        popolaSelectCondomini();
       }
     }
 
-    function salvaUrlGoogleSheet() {
-      const url = document.getElementById("gsheetUrlInput").value.trim();
-      localStorage.setItem("gsheet_webapp_url", url);
-      renderListaLinkCondomini();
-      alert(url ? "URL Google Web App salvato! I nuovi link generati lo includeranno automaticamente." : "URL rimosso.");
-    }
-
-    function verificaStatoSalvataggio() {
-      const valore = document.getElementById("lettura").value.trim();
-      const hasValore = valore !== "" && !isNaN(Number(valore));
-      const hasFoto = currentPhotoDataUrl !== null;
-
-      const btn = document.getElementById("btnSalva");
-      const hint = document.getElementById("hintSalva");
-
-      if (hasValore && hasFoto) {
-        btn.disabled = false;
-        hint.innerText = "✅ Tutto pronto: puoi salvare la lettura.";
-        hint.style.color = "#16a34a";
-      } else {
-        btn.disabled = true;
-        hint.style.color = "#64748b";
-        if (!hasValore && !hasFoto) {
-          hint.innerText = "Inserisci il valore e scatta la foto dal vivo per abilitare il salvataggio.";
-        } else if (!hasValore) {
-          hint.innerText = "⚠️ Manca ancora il valore letto sul contatore.";
-        } else {
-          hint.innerText = "⚠️ Manca ancora lo scatto dalla fotocamera live.";
-        }
-      }
-    }
-
-    function inizializzaAnagrafica() {
-      const salvata = localStorage.getItem("anagrafica_condominio");
-      anagraficaAttiva = salvata ? JSON.parse(salvata) : anagraficaDemo;
-      popolaSelectCondominio();
-    }
-
-    function popolaSelectCondominio() {
+    function popolaSelectCondomini() {
       if (!anagraficaAttiva.length) return;
       const condomini = Array.from(new Set(anagraficaAttiva.map(function(r) { return r.condominio; })));
 
-      const selMain = document.getElementById("selCondominioMain");
-      const boxFiltro = document.getElementById("boxFiltroCondo");
-      selMain.innerHTML = condomini.map(function(c) { return '<option value="' + c + '">' + c + '</option>'; }).join("");
-      boxFiltro.style.display = condomini.length > 1 ? "block" : "none";
+      const selCondo = document.getElementById("selCondominio");
+      selCondo.innerHTML = condomini.map(function(c) { return '<option value="' + c + '">' + c + '</option>'; }).join("");
+      document.getElementById("boxFiltroCondo").style.display = condomini.length > 1 ? "block" : "none";
 
-      const selLinks = document.getElementById("selCondoLinks");
-      selLinks.innerHTML = '<option value="__ALL__">Tutti i Condomìni (' + anagraficaAttiva.length + ')</option>' +
+      const selCondoLinks = document.getElementById("selCondoLinks");
+      selCondoLinks.innerHTML = '<option value="__ALL__">Tutti i Condomìni (' + anagraficaAttiva.length + ' utenze)</option>' +
         condomini.map(function(c) { return '<option value="' + c + '">' + c + '</option>'; }).join("");
 
-      cambiaCondominioMain();
+      cambiaCondominio();
       renderListaLinkCondomini();
     }
 
-    function cambiaCondominioMain() {
-      const condoScelto = document.getElementById("selCondominioMain").value;
+    function cambiaCondominio() {
+      const condoScelto = document.getElementById("selCondominio").value;
       const recordsCondo = anagraficaAttiva.filter(function(r) { return r.condominio === condoScelto; });
       if (!recordsCondo.length) return;
 
@@ -410,19 +383,20 @@
     }
 
     function aggiornaInterni() {
-      const condoScelto = document.getElementById("selCondominioMain").value;
+      const condoScelto = document.getElementById("selCondominio").value;
       const scalaScelta = document.getElementById("selScala").value;
       const filtrati = anagraficaAttiva.filter(function(r) { return r.condominio === condoScelto && r.scala === scalaScelta; });
       const selInterno = document.getElementById("selInterno");
-      
-      selInterno.innerHTML = '<option value="">-- Seleziona Interno --</option>' + 
-        filtrati.map(function(r) { return '<option value="' + r.interno + '">' + r.interno + '</option>'; }).join("");
-      
+
+      selInterno.innerHTML = '<option value="">-- Seleziona Interno --</option>' +
+        filtrati.map(function(r) { return '<option value="' + r.interno + '">' + r.interno + ' (' + r.condomino + ')</option>'; }).join("");
+
       mostraDettaglioCondomino();
     }
 
     function mostraDettaglioCondomino() {
-      const condoScelto = document.getElementById("selCondominioMain").value;
+      if (profiloSingolo) return;
+      const condoScelto = document.getElementById("selCondominio").value;
       const scalaScelta = document.getElementById("selScala").value;
       const internoScelto = document.getElementById("selInterno").value;
       const box = document.getElementById("boxCondomino");
@@ -441,81 +415,49 @@
       verificaStatoSalvataggio();
     }
 
-    function generaUrlPerUtente(record) {
-      const baseUrl = window.location.origin + window.location.pathname;
-      const gsUrl = localStorage.getItem("gsheet_webapp_url") || "";
-      const payload = {
-        condominio: record.condominio,
-        indirizzo: record.indirizzo,
-        scala: record.scala,
-        interno: record.interno,
-        condomino: record.condomino,
-        matricola: record.matricola
-      };
-      if (gsUrl) payload.gs = gsUrl;
-      return baseUrl + "#u=" + encodePayload(payload);
+    function getRecordAttivo() {
+      if (profiloSingolo) return profiloSingolo;
+      const condoScelto = document.getElementById("selCondominio").value;
+      const scalaScelta = document.getElementById("selScala").value;
+      const internoScelto = document.getElementById("selInterno").value;
+      if (!internoScelto) return null;
+      return anagraficaAttiva.find(function(r) {
+        return r.condominio === condoScelto && r.scala === scalaScelta && r.interno === internoScelto;
+      }) || null;
     }
 
-    function renderListaLinkCondomini() {
-      const filtro = document.getElementById("selCondoLinks").value;
-      const lista = filtro === "__ALL__"
-        ? anagraficaAttiva
-        : anagraficaAttiva.filter(function(r) { return r.condominio === filtro; });
+    function verificaStatoSalvataggio() {
+      const rec = getRecordAttivo();
+      const valore = document.getElementById("lettura").value.trim();
+      const hasValore = valore !== "" && !isNaN(Number(valore));
+      const hasFoto = currentPhotoDataUrl !== null;
 
-      const container = document.getElementById("listaLinkCondomini");
-      if (!lista.length) {
-        container.innerHTML = "<p style='color:#64748b;font-size:0.82rem;'>Nessuna utenza trovata.</p>";
-        return;
+      const btn = document.getElementById("btnSalva");
+      const btnShare = document.getElementById("btnSalvaInvia");
+      const hint = document.getElementById("hintSalva");
+
+      const pronto = Boolean(rec) && hasValore && hasFoto;
+      btn.disabled = !pronto;
+      if (btnShare) btnShare.disabled = !pronto;
+
+      if (pronto) {
+        hint.innerText = "✅ Tutto pronto: puoi salvare la lettura.";
+        hint.style.color = "#16a34a";
+      } else {
+        hint.style.color = "#64748b";
+        if (!rec) {
+          hint.innerText = "Seleziona prima l'Interno / Utenza.";
+        } else if (!hasValore && !hasFoto) {
+          hint.innerText = "Inserisci il valore e scatta la foto dal vivo per abilitare il salvataggio.";
+        } else if (!hasValore) {
+          hint.innerText = "⚠️ Manca ancora il valore letto sul contatore.";
+        } else {
+          hint.innerText = "⚠️ Manca ancora lo scatto dalla fotocamera live.";
+        }
       }
-
-      container.innerHTML = "";
-      lista.forEach(function(r) {
-        const row = document.createElement("div");
-        row.className = "link-row";
-        const url = generaUrlPerUtente(r);
-
-        const info = document.createElement("div");
-        info.innerHTML = "<strong>" + r.condomino + "</strong><br><span style='color:#64748b;'>" + r.condominio + " • " + r.scala + " " + r.interno + "</span>";
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "btn-primary btn-small";
-        btn.innerText = "🔗 Copia";
-        btn.onclick = function() {
-          navigator.clipboard.writeText(url).then(function() {
-            btn.innerText = "✅ Copiato";
-            setTimeout(function() { btn.innerText = "🔗 Copia"; }, 2000);
-          });
-        };
-
-        row.appendChild(info);
-        row.appendChild(btn);
-        container.appendChild(row);
-      });
     }
 
-    function esportaCSVLinkCondomini() {
-      const filtro = document.getElementById("selCondoLinks").value;
-      const lista = filtro === "__ALL__"
-        ? anagraficaAttiva
-        : anagraficaAttiva.filter(function(r) { return r.condominio === filtro; });
-
-      if (!lista.length) return alert("Nessuna utenza da esportare.");
-
-      let csv = "Condominio;Indirizzo;Scala;Interno;Condomino;Matricola;Link_Personale
-";
-      lista.forEach(function(r) {
-        csv += '"' + r.condominio + '";"' + r.indirizzo + '";"' + r.scala + '";"' + r.interno + '";"' + r.condomino + '";"' + r.matricola + '";"' + generaUrlPerUtente(r) + '"
-';
-      });
-
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "Link_Condomini_" + new Date().toISOString().slice(0,10) + ".csv";
-      link.click();
-    }
-
+    // IMPORT CSV MULTI-CONDOMINIO
     document.getElementById("csvConfigInput").addEventListener("change", function(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -544,7 +486,7 @@
         if (nuovaAnagrafica.length > 0) {
           anagraficaAttiva = nuovaAnagrafica;
           localStorage.setItem("anagrafica_condominio", JSON.stringify(anagraficaAttiva));
-          popolaSelectCondominio();
+          popolaSelectCondomini();
           alert("Caricate " + nuovaAnagrafica.length + " utenze!");
         } else {
           alert("Formato file non valido. Assicurati di avere 6 colonne separate da punto e virgola (;).");
@@ -555,16 +497,83 @@
 
     function scaricaModelloCSV() {
       const esempio = "Condominio;Indirizzo;Scala;Interno;Condomino;Matricola\n" +
-                      "Condominio Girasole;Via Garibaldi 22;Scala A;Int. 1;Neri Luca;MAT-1001\n" +
-                      "Condominio Girasole;Via Garibaldi 22;Scala A;Int. 2;Gialli Sara;MAT-1002\n" +
-                      "Condominio Parco;Via Roma 15;Scala B;Int. 1;Blu Marco;MAT-2001\n";
+                      "Condominio Parco;Via Roma 15;Scala A;Int. 1;Rossi Mario;MAT-88412\n" +
+                      "Condominio Parco;Via Roma 15;Scala A;Int. 2;Bianchi Anna;MAT-88415\n" +
+                      "Condominio Girasole;Via Garibaldi 22;Scala A;Int. 1;Neri Luca;MAT-1001\n";
       const blob = new Blob([esempio], { type: "text/csv;charset=utf-8;" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = "Modello_Condomini.csv";
+      link.download = "Modello_Multi_Condominio.csv";
       link.click();
     }
 
+    // GENERAZIONE LINK PERSONALIZZATI CONDOMINI
+    function creaLinkUtente(record) {
+      const baseUrl = window.location.href.split("#")[0].split("?")[0];
+      const gsUrl = (localStorage.getItem("google_sheet_url") || "").trim();
+      const payload = {
+        condominio: record.condominio,
+        indirizzo: record.indirizzo,
+        scala: record.scala,
+        interno: record.interno,
+        condomino: record.condomino,
+        matricola: record.matricola
+      };
+      if (gsUrl) payload.gs = gsUrl;
+      return baseUrl + "#u=" + encodePayload(payload);
+    }
+
+    function renderListaLinkCondomini() {
+      const container = document.getElementById("listaLinkCondomini");
+      if (!container) return;
+      const filtro = document.getElementById("selCondoLinks").value;
+      const elenco = filtro === "__ALL__"
+        ? anagraficaAttiva
+        : anagraficaAttiva.filter(function(r) { return r.condominio === filtro; });
+
+      container.innerHTML = elenco.map(function(r, idx) {
+        return '<div class="link-row">' +
+          '<div><strong>' + r.condomino + '</strong><br><span style="color:#64748b;">' + r.condominio + ' • ' + r.scala + ' ' + r.interno + '</span></div>' +
+          '<button type="button" class="btn-mini" onclick="copiaLinkSingolo(\'' + filtro + '\',' + idx + ')">Copia Link</button>' +
+        '</div>';
+      }).join("");
+    }
+
+    function copiaLinkSingolo(filtro, idx) {
+      const elenco = filtro === "__ALL__"
+        ? anagraficaAttiva
+        : anagraficaAttiva.filter(function(r) { return r.condominio === filtro; });
+      const rec = elenco[idx];
+      if (!rec) return;
+      const link = creaLinkUtente(rec);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(function() {
+          alert("Link copiato per " + rec.condomino + " (" + rec.scala + " " + rec.interno + ")!");
+        });
+      } else {
+        prompt("Copia questo link per " + rec.condomino + ":", link);
+      }
+    }
+
+    function esportaCSVLink() {
+      const filtro = document.getElementById("selCondoLinks").value;
+      const elenco = filtro === "__ALL__"
+        ? anagraficaAttiva
+        : anagraficaAttiva.filter(function(r) { return r.condominio === filtro; });
+      if (!elenco.length) return alert("Nessuna utenza trovata.");
+
+      let csv = "Condominio;Indirizzo;Scala;Interno;Condomino;Matricola;Link_Personale\n";
+      elenco.forEach(function(r) {
+        csv += '"' + r.condominio + '";"' + r.indirizzo + '";"' + r.scala + '";"' + r.interno + '";"' + r.condomino + '";"' + r.matricola + '";"' + creaLinkUtente(r) + '"\n';
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "Link_Condomini_" + new Date().toISOString().slice(0,10) + ".csv";
+      link.click();
+    }
+
+    // GPS
     if ("geolocation" in navigator) {
       navigator.geolocation.watchPosition(
         function(pos) {
@@ -576,6 +585,7 @@
       );
     }
 
+    // FOTOCAMERA LIVE
     function fermaStreamFotocamera() {
       if (activeStream) {
         activeStream.getTracks().forEach(function(track) { track.stop(); });
@@ -591,7 +601,7 @@
       const errorBox = document.getElementById("cameraError");
       errorBox.style.display = "none";
 
-      if (!profiloCondomino && !document.getElementById("selInterno").value) {
+      if (!getRecordAttivo()) {
         alert("Seleziona prima l'Interno / Utenza.");
         return;
       }
@@ -630,14 +640,15 @@
         }, 500);
 
       } catch (err) {
-        errorBox.innerText = "⛔ Impossibile avviare la fotocamera (" + err.name + "). Verifica che il dispositivo abbia una fotocamera funzionante e che tu abbia concesso i permessi nel browser.";
+        errorBox.innerText = "⛔ Impossibile avviare la fotocamera (" + err.name + "). Verifica i permessi nel browser.";
         errorBox.style.display = "block";
       }
     }
 
     function catturaFotogramma() {
       const video = document.getElementById("videoFeed");
-      if (!activeStream || video.videoWidth === 0) return;
+      const rec = getRecordAttivo();
+      if (!activeStream || video.videoWidth === 0 || !rec) return;
 
       const canvas = document.getElementById("canvas");
       const ctx = canvas.getContext("2d");
@@ -651,10 +662,6 @@
       ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
 
       const ora = new Date().toLocaleString("it-IT");
-      const cond = profiloCondomino ? profiloCondomino.condominio : document.getElementById("lblCondominio").innerText;
-      const scala = profiloCondomino ? profiloCondomino.scala : document.getElementById("selScala").value;
-      const interno = profiloCondomino ? profiloCondomino.interno : document.getElementById("selInterno").value;
-      const matr = profiloCondomino ? profiloCondomino.matricola : document.getElementById("dettaglioMatricola").innerText;
       const val = document.getElementById("lettura").value.trim();
 
       ctx.fillStyle = "#ffffff";
@@ -662,10 +669,10 @@
       ctx.font = "bold " + fontSize + "px sans-serif";
       ctx.fillText("LIVE CAM • DATA/ORA: " + ora + "  |  GPS: " + currentGPS, 16, canvas.height - barH + fontSize * 1.4);
       ctx.fillStyle = "#38bdf8";
-      ctx.fillText(cond + " - " + scala + " - " + interno + " (Matr: " + matr + ")  |  LETTURA: " + val, 16, canvas.height - barH + fontSize * 2.9);
+      ctx.fillText(rec.condominio + " - " + rec.scala + " - " + rec.interno + " (Matr: " + rec.matricola + ")  |  LETTURA: " + val, 16, canvas.height - barH + fontSize * 2.9);
 
-      currentPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.78);
-      
+      currentPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.80);
+
       fermaStreamFotocamera();
       document.getElementById("cameraBox").style.display = "none";
       document.getElementById("btnScattaOra").style.display = "none";
@@ -675,51 +682,63 @@
       verificaStatoSalvataggio();
     }
 
-    function inviaAGoogleSheet(record) {
-      const gsUrl = localStorage.getItem("gsheet_webapp_url");
+    async function inviaAGoogleSheet(record) {
+      const gsUrl = (localStorage.getItem("google_sheet_url") || "").trim();
+      const statusEl = document.getElementById("syncStatus");
       if (!gsUrl) return;
 
-      const fb = document.getElementById("syncFeedback");
-      fb.className = "sync-status sync-wait";
-      fb.innerText = "⏳ Invio lettura e foto al registro cloud...";
-      fb.style.display = "block";
+      statusEl.style.color = "#0369a1";
+      statusEl.innerText = "⏳ Invio dati e foto su Google Drive/Sheet...";
 
-      // Invio completo (inclusa foto Base64 per archiviazione su Google Drive)
-      fetch(gsUrl, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(record)
-      }).then(function() {
-        fb.className = "sync-status sync-ok";
-        fb.innerText = "✅ Lettura e foto inviate al registro dell'Amministratore!";
-      }).catch(function() {
-        fb.className = "sync-status sync-err";
-        fb.innerText = "⚠️ Errore invio cloud: lettura comunque salvata sul telefono.";
-      });
+      try {
+        await fetch(gsUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(record)
+        });
+        statusEl.style.color = "#16a34a";
+        statusEl.innerText = "☁️ Dati e foto inviati a Google!";
+      } catch (err) {
+        statusEl.style.color = "#dc2626";
+        statusEl.innerText = "⚠️ Errore invio cloud (lettura comunque salvata sul telefono).";
+      }
     }
 
-    function salvaLettura() {
-      const lettura = document.getElementById("lettura").value.trim();
-      if (!lettura || !currentPhotoDataUrl) return;
+    async function condividiLetturaNativa(record) {
+      const testo = "Lettura Acqua - " + record.condominio + "\n" +
+                    "Utenza: " + record.scala + " " + record.interno + " (" + record.condomino + ")\n" +
+                    "Matricola: " + record.matricola + "\n" +
+                    "Valore: " + record.lettura + " m³\n" +
+                    "Data/Ora: " + record.dataOraIT + "\n" +
+                    "GPS: " + record.gps;
+      try {
+        const res = await fetch(record.foto);
+        const blob = await res.blob();
+        const nomeFile = (record.condominio + "_" + record.scala + "_" + record.interno + "_" + record.lettura).replace(/[^a-zA-Z0-9_-]/g, "_") + ".jpg";
+        const file = new File([blob], nomeFile, { type: "image/jpeg" });
 
-      let info;
-      if (profiloCondomino) {
-        info = profiloCondomino;
-      } else {
-        const condoScelto = document.getElementById("selCondominioMain").value;
-        const scala = document.getElementById("selScala").value;
-        const interno = document.getElementById("selInterno").value;
-        if (!interno) return;
-        info = anagraficaAttiva.find(function(r) {
-          return r.condominio === condoScelto && r.scala === scala && r.interno === interno;
-        });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: "Lettura Acqua", text: testo, files: [file] });
+        } else if (navigator.share) {
+          await navigator.share({ title: "Lettura Acqua", text: testo });
+        } else {
+          alert("Condivisione diretta non supportata da questo browser. Puoi scaricare la foto dal menu ☰.");
+        }
+      } catch (err) {
+        console.log("Condivisione annullata:", err);
       }
+    }
+
+    function salvaLettura(apriCondivisione) {
+      const info = getRecordAttivo();
+      const lettura = document.getElementById("lettura").value.trim();
+      if (!info || !lettura || !currentPhotoDataUrl) return;
 
       const record = {
         dataOraIT: new Date().toLocaleString("it-IT"),
         condominio: info.condominio,
-        indirizzo: info.indirizzo || "",
+        indirizzo: info.indirizzo,
         scala: info.scala,
         interno: info.interno,
         condomino: info.condomino,
@@ -731,59 +750,28 @@
 
       const tx = db.transaction("letture", "readwrite");
       tx.objectStore("letture").add(record);
-      tx.oncomplete = function() {
-        ultimaLetturaSalvata = record;
-        inviaAGoogleSheet(record);
-
+      tx.oncomplete = async function() {
         fermaStreamFotocamera();
-        if (!profiloCondomino) {
-          document.getElementById("selInterno").value = "";
-          document.getElementById("boxCondomino").style.display = "none";
-        }
         document.getElementById("lettura").value = "";
         document.getElementById("previewContainer").style.display = "none";
         document.getElementById("cameraBox").style.display = "none";
         document.getElementById("btnScattaOra").style.display = "none";
         document.getElementById("btnApriCam").style.display = "block";
-        document.getElementById("btnCondividiUltima").style.display = "block";
+
+        if (!profiloSingolo) {
+          document.getElementById("selInterno").value = "";
+          document.getElementById("boxCondomino").style.display = "none";
+        }
+
         currentPhotoDataUrl = null;
         verificaStatoSalvataggio();
         aggiornaLista();
-      };
-    }
 
-    async function condividiUltimaLettura() {
-      if (!ultimaLetturaSalvata) return;
-      const r = ultimaLetturaSalvata;
-      const testo = "Lettura Acqua - " + r.condominio + "\n" +
-                    r.scala + " - " + r.interno + " (" + r.condomino + ")\n" +
-                    "Matricola: " + r.matricola + "\n" +
-                    "Lettura: " + r.lettura + " m³\n" +
-                    "Data/Ora: " + r.dataOraIT + "\n" +
-                    "GPS: " + r.gps;
-
-      try {
-        const res = await fetch(r.foto);
-        const blob = await res.blob();
-        const fileName = (r.condominio + "_" + r.scala + "_" + r.interno + "_" + r.lettura).replace(/[^a-zA-Z0-9_-]/g, "_") + ".jpg";
-        const file = new File([blob], fileName, { type: "image/jpeg" });
-
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            title: "Lettura Contatore Acqua",
-            text: testo,
-            files: [file]
-          });
-          return;
+        await inviaAGoogleSheet(record);
+        if (apriCondivisione) {
+          await condividiLetturaNativa(record);
         }
-      } catch (e) {}
-
-      if (navigator.share) {
-        navigator.share({ title: "Lettura Contatore Acqua", text: testo });
-      } else {
-        navigator.clipboard.writeText(testo);
-        alert("Testo lettura copiato negli appunti! Incollalo su WhatsApp o Email.");
-      }
+      };
     }
 
     function aggiornaLista() {
@@ -802,9 +790,8 @@
           const imgHtml = item.foto ? '<img src="' + item.foto + '" class="item-thumb" onclick="apriFoto(' + item.id + ')">' : '<span style="font-size:0.75rem;color:#94a3b8;">No foto</span>';
           div.innerHTML =
             '<div class="item-info">' +
-              '<strong>' + item.condominio + ' • ' + item.scala + ' ' + item.interno + '</strong><br>' +
-              '<span style="color:#475569;font-size:0.8rem;">' + item.condomino + ' (Matr: ' + item.matricola + ')</span><br>' +
-              '<span style="color:#64748b;font-size:0.75rem;">' + item.dataOraIT + '</span><br>' +
+              '<strong>' + item.condominio + ' • ' + item.scala + ' ' + item.interno + '</strong> (' + item.condomino + ')<br>' +
+              '<span style="color:#64748b;font-size:0.78rem;">Matr: ' + item.matricola + ' | ' + item.dataOraIT + '</span><br>' +
               '<span class="item-val">' + item.lettura + ' m³</span>' +
             '</div>' + imgHtml;
           container.appendChild(div);
