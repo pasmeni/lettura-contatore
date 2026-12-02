@@ -1,0 +1,18 @@
+{
+  "name": "Letture Acqua Condominio",
+  "short_name": "Letture Acqua",
+  "description": "Acquisizione e archiviazione locale letture contatori acqua con foto certificata",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0066cc",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
