@@ -212,6 +212,8 @@
     <!-- ESPORTAZIONE DATI LOCALI -->
     <div class="card">
       <label>Esportazione &amp; Condivisione (<span id="count">0</span> salvate)</label>
+      <button onclick="archiviaSuDrive()" style="background:#0f9d58; color:white; padding:10px; border:none; border-radius:8px; cursor:pointer; width:100%; margin-top:8px;">☁️ Archivia Foto su Google Drive</button>
+
       <button type="button" class="btn-share" onclick="condividiUltimaLettura()">📤 Condividi Ultima Lettura + Foto</button>
       <button type="button" class="btn-export" onclick="esportaCSV()">📄 Esporta CSV Locale</button>
       <button type="button" class="btn-export" style="background:#0284c7; margin-bottom:0;" onclick="scaricaFoto()">🖼️ Scarica Foto in Locale</button>
@@ -777,7 +779,43 @@
         inviaAGoogleSheet(record);
       };
     }
+  async function archiviaSuDrive() {
+    // Sostituisci 'googleSheetUrl' e 'fotoScattataBase64' con i nomi reali delle variabili nel tuo codice
+    if (!googleSheetUrl) {
+      alert("Configura prima l'URL di Google Sheet!");
+      return;
+    }
+    if (!fotoScattataBase64) {
+      alert("Scatta prima una foto!");
+      return;
+    }
 
+    const nomeFile = `Lettura_${new Date().toISOString().slice(0,10)}_${Date.now()}.jpg`;
+
+    try {
+      await fetch(googleSheetUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          azione: "salvaDrive",
+          fotoBase64: fotoScattataBase64,
+          nomeFile: nomeFile
+        })
+      });
+      alert("Foto inviata a Google Drive!");
+    } catch (err) {
+      alert("Errore durante l'invio: " + err);
+    }
+  }
+
+    
+
+
+
+
+
+    
     async function condividiUltimaLettura() {
       if (!ultimaLetturaSalvata) {
         alert("Salva prima una lettura per poterla condividere.");
