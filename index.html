@@ -221,10 +221,12 @@
           </details>
         </div>
 
+        <!----------Blocco di codice ce definisce il pulsante di sblocco modalita utente/amministratore--------
         <div class="sub-block user-only" style="display:none; text-align:center;">
           <p style="font-size:0.78rem; color:#64748b; margin:0 0 8px 0;">App configurata per la tua utenza personale.</p>
           <button type="button" class="btn-config" style="margin:0; font-size:0.78rem;" onclick="resetProfiloUtente()">🔓 Sblocca / Passa a Modalità Amministratore</button>
         </div>
+        <-->
       </div>
     </details>
 
@@ -430,11 +432,13 @@
       document.getElementById("boxCondomino").style.display = "block";
     }
 
+    /*--------------Funzioni pulsante cambio modalita utente/amministratore------->
     function resetProfiloUtente() {
       if (!confirm("Vuoi sbloccare l'app e tornare alla modalità Amministratore?")) return;
       localStorage.removeItem("profilo_utente_fisso");
       location.reload();
     }
+    */
 
     const request = indexedDB.open("AcquaLocaleDB_v2", 1);
     request.onupgradeneeded = function(e) {
