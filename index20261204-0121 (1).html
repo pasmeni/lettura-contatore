@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Letture Acqua - Solo Fotocamera Live</title>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --success: #16a34a;
+      --success-dark: #15803d;
+      --whatsapp: #25D366;
+      --whatsapp-dark: #1ebe5d;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--card);
+      box-shadow: 0 0 20px rgba(0,0,0,0.06);
+    }
+
+    /* Header compatto */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--primary);
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .header-left h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 6px;
+      font-size: 0.72rem;
+      opacity: 0.95;
+      margin-top: 2px;
+    }
+
+    .badge {
+      background: rgba(255,255,255,0.2);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .menu-btn {
+      background: rgba(255,255,255,0.18);
+      border: none;
+      color: #fff;
+      font-size: 1.35rem;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Contenitore principale compatto senza scroll */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px 10px 10px;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    /* Griglia selettori compatta */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .field-group label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    select, input[type="number"], input[type="text"], input[type="url"] {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="number"] {
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 7px 10px;
+    }
+
+    .info-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      color: #334155;
+    }
+
+    .info-strip strong {
+      color: var(--text);
+    }
+
+    /* Live View Compatto */
+    .camera-box {
+      position: relative;
+      width: 100%;
+      height: 175px; /* Altezza ridotta per evitare scroll */
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    video, #photoPreview {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #photoPreview {
+      display: none;
+    }
+
+    .camera-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      gap: 8px;
+      padding: 10px;
+      text-align: center;
+      background: #0f172a;
+      z-index: 2;
+    }
+
+    /* Pulsante Torcia in overlay nel Live View */
+    .torch-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 5;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      backdrop-filter: blur(4px);
+    }
+
+    .torch-btn.active {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #fbbf24;
+    }
+
+    /* Barra azioni fotocamera */
+    .cam-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: opacity 0.15s, transform 0.05s;
+      width: 100%;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 8px;
+      font-size: 0.8rem;
+    }
+
+    /* Pulsanti Salva e Condividi affiancati */
+    .bottom-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .status-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+      min-height: 15px;
+    }
+
+    /* Drawer Menu Sandwich */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 40;
+      display: none;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 90%;
+      max-width: 400px;
+      height: 100%;
+      background: #fff;
+      z-index: 50;
+      transition: right 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+    }
+
+    .drawer.open {
+      right: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #0f172a;
+      color: #fff;
+    }
+
+    .drawer-header h2 {
+      font-size: 1rem;
+    }
+
+    .close-drawer {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .drawer-body {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.85rem;
+    }
+
+    /* Sezione espandibile Impostazioni nel menu */
+    details.menu-section {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    details.menu-section summary {
+      padding: 10px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    details.menu-section summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.menu-section summary::after {
+      content: "▼";
+      font-size: 0.75rem;
+      transition: transform 0.2s;
+    }
+
+    details.menu-section[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .section-content {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-box h3 {
+      font-size: 0.88rem;
+      color: var(--primary-dark);
+    }
+
+    .gps-box {
+      background: #ecfeff;
+      border: 1px solid #a5f3fc;
+      padding: 7px 9px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: #0e7490;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .archive-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .archive-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #e2e8f0;
+      padding: 6px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+    }
+
+    .archive-item img {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    pre.code-snippet {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    canvas {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header compatto -->
+  <header>
+    <div class="header-left">
+      <h1>Letture Acqua</h1>
+      <div class="header-badges">
+        <span class="badge" id="savedCountBadge">0 salvate</span>
+        <span class="badge" id="headerCondominioBadge">Condominio Parco</span>
+      </div>
+    </div>
+    <button class="menu-btn" id="openMenuBtn" aria-label="Apri menu">☰</button>
+  </header>
+
+  <!-- Area Principale Compatta -->
+  <main>
+    <!-- Selettori Scala e Interno affiancati -->
+    <div class="grid-2">
+      <div class="field-group">
+        <label for="scalaSelect">1. Scala / Gruppo</label>
+        <select id="scalaSelect">
+          <option value="Scala A">Scala A</option>
+          <option value="Scala B">Scala B</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="internoSelect">2. Interno / Utenza</label>
+        <select id="internoSelect">
+          <option value="Int. 1 - Rossi">Int. 1 - Rossi</option>
+          <option value="Int. 2 - Bianchi">Int. 2 - Bianchi</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Riepilogo rapido Condomino / Matricola -->
+    <div class="info-strip">
+      <span>👤 <strong id="condominoLabel">Rossi</strong></span>
+      <span>🔢 Matr: <strong id="matricolaLabel">M-10492</strong></span>
+    </div>
+
+    <!-- Valore Letto -->
+    <div class="field-group">
+      <label for="letturaInput">3. Valore Letto sul Contatore (m³)</label>
+      <input type="number" id="letturaInput" step="0.001" inputmode="decimal" placeholder="Es. 1245.67" />
+    </div>
+
+    <!-- Live View Fotocamera con altezza ridotta e Torcia -->
+    <div class="camera-box" id="cameraBox">
+      <video id="video" autoplay playsinline muted></video>
+      <img id="photoPreview" alt="Anteprima foto timbrata" />
+      <button type="button" class="torch-btn" id="torchBtn">🔦 Torcia OFF</button>
+      <div class="camera-placeholder" id="cameraPlaceholder">
+        <span>In attesa di segnale fotocamera...</span>
+        <button type="button" class="btn btn-primary btn-sm" id="startCamBtn" style="width:auto;">📷 Attiva Fotocamera Live</button>
+      </div>
+    </div>
+
+    <!-- Pulsante Scatto / Ripeti -->
+    <div class="cam-actions">
+      <button type="button" class="btn btn-primary" id="captureBtn" disabled>📸 Scatta Foto Certificata</button>
+      <button type="button" class="btn btn-secondary" id="retakeBtn" style="display:none;">🔄 Ripeti Scatto</button>
+    </div>
+
+    <!-- Pulsanti Salva e Condividi Affiancati -->
+    <div class="bottom-actions">
+      <button type="button" class="btn btn-success" id="saveBtn" disabled>💾 Salva</button>
+      <button type="button" class="btn btn-whatsapp" id="shareBtn" disabled>📤 Condividi</button>
+    </div>
+
+    <div class="status-hint" id="statusHint">Inserisci il valore e scatta la foto dal vivo per abilitare.</div>
+  </main>
+
+  <canvas id="canvas"></canvas>
+
+  <!-- Menu Sandwich Laterale -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-header">
+      <h2>Gestione & Archivio</h2>
+      <button class="close-drawer" id="closeMenuBtn" aria-label="Chiudi menu">✕</button>
+    </div>
+
+    <div class="drawer-body">
+
+      <!-- VOCE ESPANDIBILE IMPOSTAZIONI (spostata dalla pagina principale) -->
+      <details class="menu-section" open>
+        <summary>⚙️ Impostazioni Utenza & GPS</summary>
+        <div class="section-content">
+          <div class="gps-box">
+            <span id="gpsStatusText">📍 Ricerca posizione GPS...</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="refreshGpsBtn" style="width:auto;">Aggiorna</button>
+          </div>
+
+          <div class="field-group">
+            <label for="tipoUtenzaSelect">Tipo Utenza</label>
+            <select id="tipoUtenzaSelect">
+              <option value="Utenza Personale">Utenza Personale</option>
+              <option value="Utenza Condominiale">Utenza Condominiale</option>
+              <option value="Contatore Generale">Contatore Generale</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="condominioSelect">0. Condominio</label>
+            <select id="condominioSelect">
+              <option value="Condominio Parco (Demo)">Condominio Parco (Demo)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="indirizzoInput">Indirizzo</label>
+            <input type="text" id="indirizzoInput" value="Via Roma 15 - Roma" />
+          </div>
+        </div>
+      </details>
+
+      <!-- 1. Anagrafica Multi-Condominio -->
+      <div class="card-box">
+        <h3>1. Anagrafica Multi-Condominio (CSV)</h3>
+        <input type="file" id="csvFileInput" accept=".csv" />
+        <small style="color:var(--muted);">Colonne: Condominio;Indirizzo;Scala;Interno;Condomino;Matricola</small>
+        <button type="button" class="btn btn-secondary btn-sm" id="downloadSampleCsvBtn">Scarica CSV di esempio</button>
+      </div>
+
+      <!-- 2. Link Personalizzati -->
+      <div class="card-box">
+        <h3>2. Link Personalizzati per Condomini</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="exportLinksBtn">📥 Scarica Elenco Link (CSV)</button>
+      </div>
+
+      <!-- 3. Salvataggio Automatico Google Sheet -->
+      <div class="card-box">
+        <h3>3. Salvataggio Automatico su Google Sheet</h3>
+        <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        <button type="button" class="btn btn-primary btn-sm" id="saveSheetUrlBtn">💾 Salva URL Google Sheet</button>
+        <details>
+          <summary style="font-size:0.78rem; cursor:pointer; color:var(--primary-dark);">Come collegare il tuo Google Sheet (1 minuto)</summary>
+          <p style="font-size:0.74rem; margin:6px 0;">1. Apri Google Sheet → <strong>Estensioni → Apps Script</strong>.<br>2. Incolla il codice e fai <strong>Nuova distribuzione → App web</strong> (Accesso: <em>Chiunque</em>):</p>
+          <pre class="code-snippet">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var d = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Data_Ora","Condominio","Indirizzo","Scala","Interno","Condomino","Matricola","Lettura","GPS"]);
+  }
+  sheet.appendRow([d.dataOraIT, d.condominio, d.indirizzo, d.scala, d.interno, d.condomino, d.matricola, d.lettura, d.gps]);
+  return ContentService.createTextOutput(JSON.stringify({status:"ok"})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </details>
+      </div>
+
+      <!-- Esportazione & Archivio -->
+      <div class="card-box">
+        <h3>Esportazione & Archivio (<span id="archiveCountLabel">0</span> salvate)</h3>
+        <button type="button" class="btn btn-whatsapp btn-sm" id="shareLastBtn">📤 Condividi Ultima Lettura + Foto</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn">📄 Esporta CSV Locale</button>
+        <div class="archive-list" id="archiveList"></div>
+        <button type="button" class="btn btn-danger btn-sm" id="clearArchiveBtn">🗑 Svuota Archivio Letture</button>
+      </div>
+
+      <div class="card-box" style="text-align:center;">
+        <small id="modeStatusText" style="color:var(--muted);">App configurata per la tua utenza personale.</small>
+        <button type="button" class="btn btn-secondary btn-sm" id="toggleAdminBtn">🔓 Sblocca / Passa a Modalità Amministratore</button>
+      </div>
+
+    </div>
+  </aside>
+
+  <script>
+    // Stato Applicazione
+    let stream = null;
+    let videoTrack = null;
+    let torchOn = false;
+    let capturedDataUrl = null;
+    let currentGPS = "GPS non rilevato";
+    let adminMode = false;
+
+    let anagrafica = [
+      { condominio: "Condominio Parco (Demo)", indirizzo: "Via Roma 15 - Roma", scala: "Scala A", interno: "Int. 1", condomino: "Rossi", matricola: "M-10492" },
+      { condominio: "Condominio Parco (Demo)", indirizzo: "Via Roma 15 - Roma", scala: "Scala A", interno: "Int. 2", condomino: "Bianchi", matricola: "M-10493" },
+      { condominio: "Condominio Parco (Demo)", indirizzo: "Via Roma 15 - Roma", scala: "Scala B", interno: "Int. 3", condomino: "Verdi", matricola: "M-10494" }
+    ];
+
+    let lettureArchivio = JSON.parse(localStorage.getItem("letture_acqua_archivio") || "[]");
+
+    // Elementi DOM
+    const openMenuBtn = document.getElementById("openMenuBtn");
+    const closeMenuBtn = document.getElementById("closeMenuBtn");
+    const drawer = document.getElementById("drawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+    const condominioSelect = document.getElementById("condominioSelect");
+    const indirizzoInput = document.getElementById("indirizzoInput");
+    const tipoUtenzaSelect = document.getElementById("tipoUtenzaSelect");
+    const scalaSelect = document.getElementById("scalaSelect");
+    const internoSelect = document.getElementById("internoSelect");
+    const condominoLabel = document.getElementById("condominoLabel");
+    const matricolaLabel = document.getElementById("matricolaLabel");
+    const headerCondominioBadge = document.getElementById("headerCondominioBadge");
+    const letturaInput = document.getElementById("letturaInput");
+
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const photoPreview = document.getElementById("photoPreview");
+    const cameraPlaceholder = document.getElementById("cameraPlaceholder");
+    const startCamBtn = document.getElementById("startCamBtn");
+    const torchBtn = document.getElementById("torchBtn");
+    const captureBtn = document.getElementById("captureBtn");
+    const retakeBtn = document.getElementById("retakeBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const shareBtn = document.getElementById("shareBtn");
+    const statusHint = document.getElementById("statusHint");
+    const gpsStatusText = document.getElementById("gpsStatusText");
+
+    // Menu Drawer
+    function toggleMenu(open) {
+      drawer.classList.toggle("open", open);
+      drawerBackdrop.classList.toggle("open", open);
+    }
+    openMenuBtn.addEventListener("click", () => toggleMenu(true));
+    closeMenuBtn.addEventListener("click", () => toggleMenu(false));
+    drawerBackdrop.addEventListener("click", () => toggleMenu(false));
+
+    // GPS
+    function updateGPS() {
+      gpsStatusText.textContent = "📍 Ricerca posizione GPS...";
+      if (!navigator.geolocation) {
+        currentGPS = "GPS non supportato";
+        gpsStatusText.textContent = "📍 " + currentGPS;
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          currentGPS = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+          gpsStatusText.textContent = `📍 ${currentGPS}`;
+        },
+        () => {
+          currentGPS = "Posizione non autorizzata";
+          gpsStatusText.textContent = "📍 " + currentGPS;
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+    document.getElementById("refreshGpsBtn").addEventListener("click", updateGPS);
+
+    // Popolamento Selettori Anagrafica
+    function populateSelectors() {
+      const condomini = [...new Set(anagrafica.map(r => r.condominio))];
+      condominioSelect.innerHTML = condomini.map(c => `<option value="${c}">${c}</option>`).join("");
+      onCondominioChange();
+    }
+
+    function onCondominioChange() {
+      const selCond = condominioSelect.value;
+      headerCondominioBadge.textContent = selCond.replace(" (Demo)", "");
+      const rows = anagrafica.filter(r => r.condominio === selCond);
+      if (rows.length) {
+        indirizzoInput.value = rows[0].indirizzo;
+      }
+      const scale = [...new Set(rows.map(r => r.scala))];
+      scalaSelect.innerHTML = scale.map(s => `<option value="${s}">${s}</option>`).join("");
+      onScalaChange();
+    }
+
+    function onScalaChange() {
+      const selCond = condominioSelect.value;
+      const selScala = scalaSelect.value;
+      const rows = anagrafica.filter(r => r.condominio === selCond && r.scala === selScala);
+      internoSelect.innerHTML = rows.map((r, idx) => `<option value="${idx}">${r.interno} - ${r.condomino}</option>`).join("");
+      onInternoChange();
+    }
+
+    function onInternoChange() {
+      const selCond = condominioSelect.value;
+      const selScala = scalaSelect.value;
+      const rows = anagrafica.filter(r => r.condominio === selCond && r.scala === selScala);
+      const row = rows[parseInt(internoSelect.value || "0", 10)];
+      if (row) {
+        condominoLabel.textContent = row.condomino;
+        matricolaLabel.textContent = row.matricola;
+      }
+    }
+
+    condominioSelect.addEventListener("change", onCondominioChange);
+    scalaSelect.addEventListener("change", onScalaChange);
+    internoSelect.addEventListener("change", onInternoChange);
+
+    // Fotocamera Live & Torcia
+    async function startCamera() {
+      try {
+        if (stream) {
+          stream.getTracks().forEach(t => t.stop());
+        }
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        video.srcObject = stream;
+        cameraPlaceholder.style.display = "none";
+        video.style.display = "block";
+        photoPreview.style.display = "none";
+        captureBtn.disabled = false;
+        captureBtn.style.display = "inline-flex";
+        retakeBtn.style.display = "none";
+        capturedDataUrl = null;
+        validateActions();
+
+        // Verifica supporto Torcia (Torch)
+        videoTrack = stream.getVideoTracks()[0];
+        torchOn = false;
+        torchBtn.classList.remove("active");
+        torchBtn.textContent = "🔦 Torcia OFF";
+
+        if (videoTrack && typeof videoTrack.getCapabilities === "function") {
+          const caps = videoTrack.getCapabilities();
+          if (caps && caps.torch) {
+            torchBtn.style.display = "inline-flex";
+          } else {
+            torchBtn.style.display = "none";
+          }
+        }
+      } catch (err) {
+        alert("Impossibile accedere alla fotocamera. Verifica i permessi del browser.");
+      }
+    }
+
+    async function toggleTorch() {
+      if (!videoTrack) return;
+      try {
+        torchOn = !torchOn;
+        await videoTrack.applyConstraints({
+          advanced: [{ torch: torchOn }]
+        });
+        torchBtn.classList.toggle("active", torchOn);
+        torchBtn.textContent = torchOn ? "🔦 Torcia ON" : "🔦 Torcia OFF";
+      } catch (e) {
+        torchOn = false;
+        alert("Torcia non disponibile su questo dispositivo.");
+      }
+    }
+
+    startCamBtn.addEventListener("click", startCamera);
+    torchBtn.addEventListener("click", toggleTorch);
+
+    // Scatto Foto con Timbro Certificato
+    captureBtn.addEventListener("click", () => {
+      if (!video.videoWidth) return;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      // Timbro certificato in basso sulla foto
+      const now = new Date().toLocaleString("it-IT");
+      const val = letturaInput.value ? `${letturaInput.value} m³` : "Valore N/D";
+      const barH = Math.max(48, canvas.height * 0.12);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `bold ${Math.max(14, Math.round(barH * 0.34))}px sans-serif`;
+      ctx.fillText(`${now} | Lettura: ${val} | Matr: ${matricolaLabel.textContent}`, 12, canvas.height - barH * 0.52);
+      ctx.font = `${Math.max(12, Math.round(barH * 0.28))}px sans-serif`;
+      ctx.fillText(`${condominioSelect.value} - ${scalaSelect.value} (${condominoLabel.textContent}) | GPS: ${currentGPS}`, 12, canvas.height - barH * 0.16);
+
+      capturedDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+      photoPreview.src = capturedDataUrl;
+      photoPreview.style.display = "block";
+      video.style.display = "none";
+      torchBtn.style.display = "none";
+
+      // Spegni torcia se accesa
+      if (torchOn && videoTrack) {
+        videoTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+        torchOn = false;
+      }
+
+      captureBtn.style.display = "none";
+      retakeBtn.style.display = "inline-flex";
+      validateActions();
+    });
+
+    retakeBtn.addEventListener("click", () => {
+      capturedDataUrl = null;
+      photoPreview.style.display = "none";
+      video.style.display = "block";
+      captureBtn.style.display = "inline-flex";
+      retakeBtn.style.display = "none";
+      if (videoTrack && videoTrack.getCapabilities && videoTrack.getCapabilities().torch) {
+        torchBtn.style.display = "inline-flex";
+        torchBtn.classList.remove("active");
+        torchBtn.textContent = "🔦 Torcia OFF";
+      }
+      validateActions();
+    });
+
+    function validateActions() {
+      const hasVal = letturaInput.value.trim() !== "";
+      const hasPhoto = Boolean(capturedDataUrl);
+      const ready = hasVal && hasPhoto;
+      saveBtn.disabled = !ready;
+      shareBtn.disabled = !ready;
+      statusHint.textContent = ready
+        ? "✅ Pronto per il salvataggio o la condivisione."
+        : "Inserisci il valore e scatta la foto dal vivo per abilitare.";
+    }
+
+    letturaInput.addEventListener("input", validateActions);
+
+    function buildRecord() {
+      return {
+        id: Date.now(),
+        dataOraIT: new Date().toLocaleString("it-IT"),
+        tipoUtenza: tipoUtenzaSelect.value,
+        condominio: condominioSelect.value,
+        indirizzo: indirizzoInput.value,
+        scala: scalaSelect.value,
+        interno: internoSelect.options[internoSelect.selectedIndex]?.text || "",
+        condomino: condominoLabel.textContent,
+        matricola: matricolaLabel.textContent,
+        lettura: letturaInput.value.trim(),
+        gps: currentGPS,
+        foto: capturedDataUrl
+      };
+    }
+
+    // Salva Lettura
+    saveBtn.addEventListener("click", async () => {
+      const rec = buildRecord();
+      lettureArchivio.unshift(rec);
+      localStorage.setItem("letture_acqua_archivio", JSON.stringify(lettureArchivio));
+      renderArchive();
+
+      const sheetUrl = localStorage.getItem("letture_sheet_url");
+      if (sheetUrl) {
+        try {
+          await fetch(sheetUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(rec)
+          });
+        } catch (e) {}
+      }
+
+      statusHint.textContent = "💾 Lettura salvata in archivio!";
+    });
+
+    // Condividi Lettura e Foto
+    async function shareRecord(rec) {
+      const testo = `Lettura Acqua - ${rec.condominio}
+Data: ${rec.dataOraIT}
+Utenza: ${rec.scala} - ${rec.interno}
+Matricola: ${rec.matricola}
+Lettura: ${rec.lettura} m³
+GPS: ${rec.gps}`;
+      try {
+        if (navigator.share && rec.foto) {
+          const res = await fetch(rec.foto);
+          const blob = await res.blob();
+          const file = new File([blob], `lettura_${rec.matricola}_${Date.now()}.jpg`, { type: "image/jpeg" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: "Lettura Acqua", text: testo, files: [file] });
+            return;
+          }
+        }
+        if (navigator.share) {
+          await navigator.share({ title: "Lettura Acqua", text: testo });
+        } else {
+          window.open(`https://wa.me/?text=${encodeURIComponent(testo)}`, "_blank");
+        }
+      } catch (e) {}
+    }
+
+    shareBtn.addEventListener("click", () => {
+      const rec = buildRecord();
+      shareRecord(rec);
+    });
+
+    document.getElementById("shareLastBtn").addEventListener("click", () => {
+      if (!lettureArchivio.length) {
+        alert("Nessuna lettura salvata in archivio.");
+        return;
+      }
+      shareRecord(lettureArchivio[0]);
+    });
+
+    // Archivio UI
+    function renderArchive() {
+      const count = lettureArchivio.length;
+      document.getElementById("savedCountBadge").textContent = `${count} salvate`;
+      document.getElementById("archiveCountLabel").textContent = count;
+      const list = document.getElementById("archiveList");
+      if (!count) {
+        list.innerHTML = `<small style="color:var(--muted);">Nessuna lettura salvata.</small>`;
+        return;
+      }
+      list.innerHTML = lettureArchivio.map(item => `
+        <div class="archive-item">
+          <img src="${item.foto}" alt="Foto" onclick="window.open('${item.foto}','_blank')" />
+          <div>
+            <strong>${item.condomino}</strong> (${item.lettura} m³)<br>
+            <span style="color:var(--muted);">${item.dataOraIT} • ${item.scala}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("clearArchiveBtn").addEventListener("click", () => {
+      if (confirm("Svuotare tutte le letture salvate?")) {
+        lettureArchivio = [];
+        localStorage.removeItem("letture_acqua_archivio");
+        renderArchive();
+      }
+    });
+
+    // CSV Import / Export
+    document.getElementById("csvFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const lines = ev.target.result.split(/\r?\n/).filter(Boolean);
+        const parsed = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(";");
+          if (cols.length >= 6) {
+            parsed.push({
+              condominio: cols[0].trim(),
+              indirizzo: cols[1].trim(),
+              scala: cols[2].trim(),
+              interno: cols[3].trim(),
+              condomino: cols[4].trim(),
+              matricola: cols[5].trim()
+            });
+          }
+        }
+        if (parsed.length) {
+          anagrafica = parsed;
+          populateSelectors();
+          alert(`Caricate ${parsed.length} utenze!`);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("downloadSampleCsvBtn").addEventListener("click", () => {
+      const csv = "Condominio;Indirizzo;Scala;Interno;Condomino;Matricola\nCondominio Parco;Via Roma 15 - Roma;Scala A;Int. 1;Rossi;M-10492\nCondominio Parco;Via Roma 15 - Roma;Scala A;Int. 2;Bianchi;M-10493";
+      downloadBlob(csv, "esempio_anagrafica.csv", "text/csv;charset=utf-8;");
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      if (!lettureArchivio.length) return alert("Archivio vuoto.");
+      const header = "Data_Ora;Condominio;Indirizzo;Scala;Interno;Condomino;Matricola;Lettura;GPS\n";
+      const rows = lettureArchivio.map(r => `${r.dataOraIT};${r.condominio};${r.indirizzo};${r.scala};${r.interno};${r.condomino};${r.matricola};${r.lettura};${r.gps}`).join("\n");
+      downloadBlob(header + rows, "letture_acqua.csv", "text/csv;charset=utf-8;");
+    });
+
+    document.getElementById("exportLinksBtn").addEventListener("click", () => {
+      const baseUrl = window.location.href.split("?")[0];
+      const header = "Condominio;Scala;Interno;Condomino;Link\n";
+      const rows = anagrafica.map(r => `${r.condominio};${r.scala};${r.interno};${r.condomino};${baseUrl}?cond=${encodeURIComponent(r.condominio)}&matr=${encodeURIComponent(r.matricola)}`).join("\n");
+      downloadBlob(header + rows, "link_condomini.csv", "text/csv;charset=utf-8;");
+    });
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Google Sheet URL
+    const sheetUrlInput = document.getElementById("sheetUrlInput");
+    sheetUrlInput.value = localStorage.getItem("letture_sheet_url") || "";
+    document.getElementById("saveSheetUrlBtn").addEventListener("click", () => {
+      localStorage.setItem("letture_sheet_url", sheetUrlInput.value.trim());
+      alert("URL Google Sheet salvato!");
+    });
+
+    // Modalità Amministratore
+    document.getElementById("toggleAdminBtn").addEventListener("click", () => {
+      adminMode = !adminMode;
+      document.getElementById("modeStatusText").textContent = adminMode
+        ? "Modalità Amministratore attiva."
+        : "App configurata per la tua utenza personale.";
+    });
+
+    // Avvio
+    populateSelectors();
+    renderArchive();
+    updateGPS();
+    startCamera();
+  </script>
+</body>
+</html>
